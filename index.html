@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>자동차세 계산기 2027 · 연납 할인 계산 (1월·3월·6월·9월 비교, 차령 경감)</title>
+<meta name="description" content="배기량과 최초 등록일만 넣으면 2027년 자동차세와 지방교육세, 차령 경감(3년차부터 연 5%, 최대 50%), 1월·3월·6월·9월 연납 할인액을 한 번에 계산합니다. 전기차·하이브리드·영업용, 지방세법 조문 기준.">
+<link rel="canonical" href="https://kyoobaeklee.github.io/car-tax/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="자동차세 계산기 2027 — 연납 할인까지">
+<meta property="og:description" content="배기량·등록일로 자동차세, 지방교육세, 연납 시기별 할인액을 바로 확인하세요.">
+<meta property="og:url" content="https://kyoobaeklee.github.io/car-tax/">
+<meta property="og:locale" content="ko_KR">
+<style>
+  :root { --c:#1f6feb; --bg:#f6f8fa; --warn:#cf222e; --ok:#1a7f37; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; background:var(--bg); color:#1f2328; line-height:1.6; }
+  main { max-width:640px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.4rem; margin:8px 0 4px; }
+  h2 { font-size:1.15rem; margin-top:32px; }
+  h3 { font-size:1rem; margin:16px 0 4px; }
+  .card { background:#fff; border:1px solid #d0d7de; border-radius:12px; padding:16px; margin:16px 0; }
+  label { display:block; font-weight:600; margin:12px 0 4px; }
+  input, select { width:100%; font-size:1.1rem; padding:9px; border:1px solid #d0d7de; border-radius:8px; background:#fff; }
+  .row { display:flex; gap:8px; } .row > div { flex:1; }
+  table { width:100%; border-collapse:collapse; margin-top:12px; }
+  td, th { padding:8px 4px; border-bottom:1px solid #eaeef2; text-align:left; }
+  td:last-child, th:last-child { text-align:right; font-weight:600; }
+  tr.big td { font-size:1.2rem; color:var(--c); }
+  .sub { color:#59636e; font-size:.9rem; }
+  a.next { display:block; background:#fff; border:1px solid var(--c); border-radius:12px; padding:12px 16px; margin:8px 0; color:var(--c); font-weight:600; text-decoration:none; }
+  .src { background:#fff8e1; border:1px solid #f0d58c; border-radius:12px; padding:12px 16px; font-size:.9rem; }
+  footer { color:#59636e; font-size:.85rem; margin:32px 0; }
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9707890119479925" crossorigin="anonymous"></script>
+</head>
+<body>
+<main>
+<h1>자동차세 계산기 (2027 연납 할인 포함)</h1>
+<p class="sub">배기량과 최초 등록 연월을 넣으면 1년치 자동차세와 지방교육세, 오래된 차의 차령 경감, 그리고 1월·3월·6월·9월에 미리 낼 때 할인되는 금액을 함께 보여줍니다. 계산은 지방세법 조문의 표준세율과 연납 계산식을 그대로 따릅니다.</p>
+
+<section class="card" aria-label="자동차세 계산">
+  <div class="row">
+    <div><label for="kind">차 종류</label><select id="kind"><option value="cc">승용차 (휘발유·경유·LPG·하이브리드)</option><option value="other">전기차·수소차 (그 밖의 승용)</option></select></div>
+    <div><label for="biz">용도</label><select id="biz"><option value="0">자가용 (비영업용)</option><option value="1">영업용 (택시·렌터카 등)</option></select></div>
+  </div>
+  <div class="row">
+    <div id="ccBox"><label for="cc">배기량 (cc)</label><input id="cc" type="number" min="1" max="10000" step="1" value="2000" inputmode="numeric"></div>
+    <div><label for="reg">최초 등록 연월</label><input id="reg" type="month" value="2021-03" min="1980-01" max="2028-12"></div>
+  </div>
+  <label for="taxY">과세 연도</label><select id="taxY"><option>2027</option><option>2026</option></select>
+  <table id="out"></table>
+  <h3>연납 시기별 비교</h3>
+  <table id="plans"></table>
+  <p class="sub" id="warn"></p>
+</section>
+
+<article>
+<h2>자동차세 세율표 (지방세법 제127조)</h2>
+<table>
+<tr><th>자가용 승용 배기량</th><th>cc당 세액</th></tr>
+<tr><td>1,000cc 이하 (경차)</td><td>80원</td></tr>
+<tr><td>1,600cc 이하</td><td>140원</td></tr>
+<tr><td>1,600cc 초과</td><td>200원</td></tr>
+<tr><td>전기차·수소차 등 그 밖의 승용</td><td>연 100,000원</td></tr>
+</table>
+<p>자가용 승용차는 여기에 자동차세의 30%가 지방교육세로 붙습니다. 그래서 2,000cc 차는 자동차세 40만원(2,000 × 200원)에 지방교육세 12만원을 더해 1년에 52만원, 전기차는 10만원에 3만원을 더해 13만원입니다. 영업용은 cc당 18~24원으로 훨씬 낮고 지방교육세가 없습니다. 하이브리드는 엔진 배기량으로 계산하므로 일반 승용차와 같습니다. 지자체는 조례로 표준세율의 50%까지 올릴 수 있지만, 승용차는 대부분 표준세율대로 고지합니다.</p>
+
+<h2>오래된 차는 얼마나 줄어드나 (차령 경감)</h2>
+<p>자가용 승용차는 차령이 3년이 되는 해부터 해마다 5%씩 세금이 줄고, 12년차 이후로는 50%에서 멈춥니다. 법 조문 계산식은 <b>각 기분세액 = 연세액/2 − (연세액/2 × 5% × (차령 − 2))</b>입니다. 차령은 최초 등록일로 셉니다. 1~6월에 등록한 차는 "과세연도 − 등록연도 + 1", 7~12월에 등록한 차는 상반기(1기분)는 "과세연도 − 등록연도", 하반기(2기분)는 1을 더합니다. 그래서 하반기에 산 차는 6월 고지서와 12월 고지서의 경감률이 다릅니다. 전기차처럼 "그 밖의 승용"으로 분류되는 차와 영업용 차는 차령 경감이 없습니다.</p>
+
+<h2>연납 할인은 언제 내야 가장 큰가</h2>
+<p>자동차세는 원래 6월과 12월에 반씩 냅니다. 1년치를 미리 내면 남은 기간만큼 이자율 5%를 적용해 깎아 줍니다(지방세법 제128조 제3항, 시행령 제125조 제6항).</p>
+<table>
+<tr><th>신청·납부 기간</th><th>공제 계산</th><th>실제 할인</th></tr>
+<tr><td>1월 16~31일</td><td>연세액 × 334/365 × 5%</td><td>약 4.6%</td></tr>
+<tr><td>3월 16~31일</td><td>연세액 × 275/365 × 5%</td><td>약 3.8%</td></tr>
+<tr><td>6월 16~30일</td><td>하반기분 × 5%</td><td>연 기준 약 2.5%</td></tr>
+<tr><td>9월 16~30일</td><td>하반기분 × 92/184 × 5%</td><td>연 기준 약 1.25%</td></tr>
+</table>
+<p>1월에 내는 것이 가장 크게 아낍니다. 2027년은 평년이라 분모가 365일이고, 윤년인 2028년은 366일로 바뀝니다. 6월이나 9월 연납은 하반기분만 할인되므로 상반기분은 원래 고지서대로 따로 내야 합니다.</p>
+
+<h2>계산 예시</h2>
+<h3>예시 1. 2,000cc 새 차, 2027년</h3>
+<p>자동차세 400,000원 + 지방교육세 120,000원 = 520,000원입니다. 1월에 연납하면 공제액이 400,000 × 334/365 × 5% = 18,301원이라 자동차세 381,690원, 지방교육세 114,500원, 합계 496,190원을 냅니다. 23,810원을 아낍니다.</p>
+<h3>예시 2. 2021년 3월에 등록한 2,000cc 차, 2027년</h3>
+<p>차령이 7년이라 (7 − 2) × 5% = 25%가 줄어듭니다. 자동차세 300,000원 + 지방교육세 90,000원 = 390,000원입니다.</p>
+<h3>예시 3. 2021년 8월에 등록한 2,000cc 차, 2027년</h3>
+<p>상반기는 차령 6년(20% 경감)으로 160,000원, 하반기는 차령 7년(25% 경감)으로 150,000원입니다. 자동차세 310,000원 + 지방교육세 93,000원 = 403,000원입니다.</p>
+<h3>예시 4. 전기차, 2027년</h3>
+<p>배기량과 차령에 상관없이 자동차세 100,000원 + 지방교육세 30,000원 = 130,000원입니다. 1월 연납이면 124,040원입니다.</p>
+
+<h2>자주 묻는 질문</h2>
+<h3>2027년에도 1월 연납 할인이 5%인가요?</h3>
+<p>공제에 쓰는 이자율은 지방세법 시행령 제125조 제6항에 "100분의 5"로 정해져 있고 기한이 없습니다(확인일 2026-12-06). 2027년분을 바꾸는 시행령 개정은 아직 찾지 못했습니다. 바뀌면 이 계산기를 바로 고치겠습니다. 할인율 5%는 1년 전체에 대한 비율이라, 1월에 내도 실제 할인은 약 4.6%입니다.</p>
+<h3>신청은 어디서 하나요?</h3>
+<p>위택스(wetax.go.kr)나 지자체 세무과에서 신청하고 직접 납부합니다. 서울은 서울시 이택스(etax.seoul.go.kr)를 씁니다. 연납은 자동이체가 되지 않으니 기간 안에 꼭 납부하세요. 정부민원안내 자료에 따르면 연세액이 10만원 미만인 차는 1월과 3월에만 연납 신청을 받고, 해마다 지자체가 신청 기간을 조금씩 조정하기도 하니 공지를 확인하세요.</p>
+<h3>연납했는데 차를 팔면 어떻게 되나요?</h3>
+<p>판 날 이후 기간만큼 일할 계산해서 돌려받습니다. 산 사람이 이어서 내는 것으로 처리할 수도 있습니다(지방세법 제130조). 연납한 뒤 다른 지역으로 이사해도 그해 자동차세를 다시 내지 않습니다.</p>
+<h3>경차나 장애인 차량은 감면되나요?</h3>
+<p>경차(1,000cc 이하)는 cc당 80원이라 세금 자체가 낮습니다. 장애인·국가유공자 차량 등은 지방세특례제한법으로 자동차세가 면제될 수 있는데, 조건이 사람마다 달라 이 계산기에는 넣지 않았습니다. 해당되면 지자체 세무과에 확인하세요.</p>
+
+<div class="src">
+<b>기준과 출처</b> (확인일 2026-12-06, 2027년 적용 기준)<br>
+· 세율·차령 경감 계산식·전기차 10만원: <a href="https://www.law.go.kr/법령/지방세법/제127조">지방세법 제127조</a><br>
+· 납기·연납 공제 계산식(2025-12-31 개정): <a href="https://www.law.go.kr/법령/지방세법/제128조">지방세법 제128조</a><br>
+· 연납 이자율 100분의 5: <a href="https://www.law.go.kr/법령/지방세법시행령/제125조">지방세법 시행령 제125조 제6항</a>, 차령 계산: <a href="https://www.law.go.kr/법령/지방세법시행령/제122조">시행령 제122조 제2항</a><br>
+· 지방교육세 30%: <a href="https://www.law.go.kr/법령/지방세법/제151조">지방세법 제150·151조</a><br>
+· 연납 기간·10만원 미만 안내: <a href="https://110.go.kr/data/counselView.do?num=A01_660057">정부민원안내 110 상담 사례(2026-01-30)</a><br>
+금액은 지방세 관행대로 10원 미만을 버립니다. 실제 고지액은 위택스·지자체 고지서가 기준이며 10원 단위로 다를 수 있습니다.
+</div>
+
+<h2>다른 계산기</h2>
+<a class="next" href="/loan-calc/">자동차 할부·대출 이자 → 대출 이자 계산기</a>
+<a class="next" href="/vat-calc/">사업용 차량 부가세 → 부가세 계산기</a>
+<a class="next" href="/date-calc/">연납 마감까지 며칠 → 날짜·D-day 계산기</a>
+<a class="next" href="/">계산기 모음 전체 보기</a>
+</article>
+
+<!-- tool-nav -->
+<nav aria-label="무료 계산기 전체" style="margin:28px 0 0;padding:14px 16px;border-top:1px solid #d0d7de;font-size:.92rem;line-height:1.9"><b>무료 계산기 전체</b><br><a href="/alba-calc/">주휴수당·알바 월급 계산기</a> · <a href="/salary-calc/">연봉 실수령액 계산기</a> · <a href="/severance-calc/">퇴직금 계산기</a> · <a href="/leave-calc/">연차 계산기</a> · <a href="/savings-calc/">예금·적금 이자 계산기</a> · <a href="/pyeong-calc/">평수 계산기</a> · <a href="/percent-calc/">퍼센트 계산기</a> · <a href="/char-count/">글자수 세기</a> · <a href="/age-calc/">만 나이 계산기</a> · <a href="/brokerage-fee/">중개수수료(복비) 계산기</a> · <a href="/date-calc/">날짜·D-day·영업일 계산기</a> · <a href="/loan-calc/">대출 이자 계산기</a> · <a href="/vat-calc/">부가세 계산기</a> · <a href="/discharge-calc/">전역일 계산기</a> · <a href="/bmi-calc/">BMI·비만도 계산기</a> · <a href="/">계산기 모음 홈</a></nav>
+<!-- /tool-nav -->
+<footer>
+  이 계산기는 참고용이며 세무 상담이 아닙니다. 감면 대상이거나 지자체 조례가 다르면 실제 고지액과 다를 수 있습니다. 입력한 값은 브라우저 안에서만 계산하고 어디에도 저장·전송하지 않습니다.
+</footer>
+</main>
+<img src="https://hits.sh/kyoobaeklee.github.io/car-tax.svg" alt="" width="1" height="1" style="position:absolute;left:-9999px">
+<script src="cartax.js"></script>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var won = function (n) { return Math.round(n).toLocaleString('ko-KR') + '원'; };
+function render() {
+  var kind = $('kind').value, cc = +$('cc').value, r = ($('reg').value || '').split('-'), taxY = +$('taxY').value;
+  $('ccBox').style.display = kind === 'cc' ? '' : 'none';
+  var regY = +r[0], regM = +r[1];
+  if ((kind === 'cc' && !(cc >= 1 && cc <= 10000)) || !(regY >= 1950 && regM >= 1 && regM <= 12) || regY > taxY) {
+    $('out').innerHTML = '<tr><td>배기량(1~10,000cc)과 과세 연도 이전의 등록 연월을 넣어 주세요</td><td></td></tr>'; $('plans').innerHTML = ''; $('warn').textContent = ''; return;
+  }
+  var x = carTax({ kind: kind, biz: $('biz').value === '1', cc: cc, regY: regY, regM: regM, taxY: taxY });
+  var ageTxt = x.age[0] === x.age[1] ? x.age[0] + '년' : '상반기 ' + x.age[0] + '년 · 하반기 ' + x.age[1] + '년';
+  var cutTxt = x.cut[0] === x.cut[1] ? x.cut[0] + '%' : x.cut[0] + '% · ' + x.cut[1] + '%';
+  var rows = [['차령', ageTxt], ['차령 경감', cutTxt], ['상반기분 자동차세 (6월)', won(x.half[0])], ['하반기분 자동차세 (12월)', won(x.half[1])],
+    ['자동차세 합계', won(x.tax)], ['지방교육세 (30%)', won(x.edu)], ['1년 총 납부액', won(x.total), 1]];
+  $('out').innerHTML = rows.map(function (q) { return '<tr' + (q[2] ? ' class="big"' : '') + '><td>' + q[0] + '</td><td>' + q[1] + '</td></tr>'; }).join('');
+  $('plans').innerHTML = '<tr><th>연납 시기</th><th>1년 총 납부액</th><th>아끼는 돈</th></tr>' + x.plans.map(function (p, i) {
+    var na = x.small && i > 1;
+    return '<tr' + (i === 0 ? ' class="big"' : '') + '><td>' + p.label + '</td><td>' + (na ? '신청 불가' : won(p.pay)) + '</td><td>' + (na ? '-' : won(p.save)) + '</td></tr>';
+  }).join('');
+  $('warn').textContent = (x.small ? '연세액이 10만원 미만이라 연납은 1월·3월에만 신청할 수 있습니다. ' : '') + '6월·9월 연납은 상반기분을 원래 고지서대로 낸 금액을 포함한 1년 합계입니다.';
+}
+['kind', 'biz', 'cc', 'reg', 'taxY'].forEach(function (id) { $(id).addEventListener('input', render); $(id).addEventListener('change', render); });
+render();
+</script>
+<p style="text-align:center;font-size:.85rem;color:#666;margin:32px 0 16px"><a href="/about.html">사이트 소개·문의</a> · <a href="/privacy.html">개인정보처리방침</a></p>
+</body>
+</html>
